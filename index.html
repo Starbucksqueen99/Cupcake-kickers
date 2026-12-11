@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#c9efff">
+    <title>Little Kicker Academy</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --sky: #c9efff;
+        --sky-deep: #a9e3fa;
+        --navy: #183956;
+        --blue: #2874c8;
+        --green: #64bd83;
+        --cream: #fffdf5;
+        --ink-soft: #587084;
+        --shadow: 0 14px 36px rgb(34 91 133 / 12%);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        background: var(--sky);
+        color: var(--navy);
+        font-family: "Trebuchet MS", "Arial Rounded MT Bold", Arial, sans-serif;
+      }
+
+      button, input { font: inherit; }
+      button { cursor: pointer; }
+
+      .app { max-width: 1160px; margin: 0 auto; padding: 22px 28px 56px; }
+      .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+      .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--navy); text-decoration: none; font-size: 1.15rem; font-weight: 900; }
+      .brand-ball { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 14px; background: white; font-size: 1.45rem; }
+      .nav-links { display: flex; gap: 8px; }
+      .nav-button { border: 0; border-radius: 999px; padding: 11px 16px; background: transparent; color: var(--navy); font-weight: 800; }
+      .nav-button:hover, .nav-button.active { background: white; }
+
+      .hero {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1.1fr .9fr;
+        align-items: center;
+        min-height: 335px;
+        margin: 24px 0 28px;
+        padding: 36px 48px;
+        overflow: hidden;
+        border: 3px solid rgb(255 255 255 / 75%);
+        border-radius: 32px;
+        background: linear-gradient(120deg, #fffef9 0%, #fffef9 53%, #e8faff 53%);
+        box-shadow: var(--shadow);
+      }
+      .hero-copy { position: relative; z-index: 1; }
+      .eyebrow { margin: 0 0 10px; color: var(--blue); font-size: .79rem; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
+      h1 { max-width: 530px; margin: 0; font-size: clamp(2.35rem, 5vw, 4rem); line-height: 1.02; letter-spacing: -.05em; }
+      .hero-copy > p:not(.eyebrow) { max-width: 420px; margin: 16px 0 22px; color: var(--ink-soft); font-size: 1.05rem; line-height: 1.6; }
+      .primary-button, .secondary-button { border: 0; border-radius: 15px; padding: 14px 20px; font-weight: 900; transition: transform .18s, filter .18s; }
+      .primary-button { background: var(--blue); color: white; box-shadow: 0 6px 0 #1e5c9e; }
+      .secondary-button { background: #e6f5ff; color: var(--navy); }
+      .primary-button:hover, .secondary-button:hover { transform: translateY(-2px); filter: brightness(1.04); }
+      .hero-art { position: relative; display: grid; min-height: 240px; place-items: center; }
+      .sun { position: absolute; top: 7px; right: 28px; width: 66px; height: 66px; border-radius: 50%; background: #ffe28e; }
+      .field { position: absolute; right: -40px; bottom: -53px; width: 115%; height: 133px; border-radius: 50% 50% 0 0; background: #a7dfa9; }
+      .field::before { position: absolute; inset: 20px 20% 0; border: 3px solid rgb(255 255 255 / 66%); border-bottom: 0; border-radius: 100px 100px 0 0; content: ""; }
+      .hero-ball { position: relative; z-index: 1; margin: -20px 0 0 38px; font-size: 8.5rem; filter: drop-shadow(0 10px 6px rgb(31 79 80 / 15%)); animation: bounce 2.4s ease-in-out infinite; }
+      .sparkle { position: absolute; z-index: 2; font-size: 1.6rem; }
+      .sparkle.one { top: 55px; left: 36px; }
+      .sparkle.two { right: 28px; bottom: 76px; }
+      @keyframes bounce { 50% { transform: translateY(-12px) rotate(8deg); } }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      }
+
+      .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin: 30px 2px 14px; }
+      .section-heading h2 { margin: 0; font-size: 1.55rem; letter-spacing: -.03em; }
+      .section-heading p { margin: 0; color: var(--ink-soft); font-size: .92rem; }
+      .move-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .move-card, .creator-card, .lesson-card, .quiz-card { border: 2px solid white; border-radius: 22px; background: var(--cream); box-shadow: var(--shadow); }
+      .move-card { padding: 18px; }
+      .move-illustration { display: grid; height: 112px; place-items: center; margin-bottom: 14px; border-radius: 16px; background: #e9f8ff; font-size: 3.9rem; }
+      .move-card h3 { margin: 0 0 6px; font-size: 1.15rem; }
+      .move-card p { min-height: 44px; margin: 0 0 14px; color: var(--ink-soft); font-size: .91rem; line-height: 1.5; }
+      .text-button { padding: 0; border: 0; background: transparent; color: var(--blue); font-weight: 900; }
+      .text-button:hover { text-decoration: underline; }
+      .creator-card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 18px; margin-top: 20px; padding: 20px 24px; }
+      .creator-card h3 { margin: 0 0 5px; font-size: 1.2rem; }
+      .creator-card p { margin: 0; color: var(--ink-soft); line-height: 1.5; }
+      .creator-emoji { font-size: 3.2rem; }
+
+      .screen { display: none; }
+      .screen.active { display: block; }
+      .page-title { margin: 30px 0 7px; font-size: clamp(2rem, 4vw, 2.8rem); letter-spacing: -.04em; }
+      .page-intro { margin: 0 0 22px; color: var(--ink-soft); line-height: 1.5; }
+      .lesson-card, .quiz-card { max-width: 700px; padding: 24px; }
+      .lesson-icon { display: grid; width: 106px; height: 106px; place-items: center; border-radius: 22px; background: #e9f8ff; font-size: 4.2rem; }
+      .lesson-card h2 { margin: 17px 0 8px; }
+      .lesson-card > p { color: var(--ink-soft); line-height: 1.65; }
+      .lesson-card.tutorial-card { max-width: 860px; }
+      .demo-panel { margin-bottom: 22px; padding: 16px; border-radius: 18px; background: #e9f8ff; }
+      .demo-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-weight: 900; }
+      .demo-stage { position: relative; height: 190px; overflow: hidden; border: 3px solid white; border-radius: 14px; background: repeating-linear-gradient(0deg, #72bd78 0 31px, #7bc780 31px 62px); }
+      .demo-stage::before { position: absolute; inset: 18px 22%; border: 2px solid rgb(255 255 255 / 70%); border-radius: 50%; content: ""; }
+      .demo-stage::after { position: absolute; top: 50%; right: 0; left: 0; border-top: 2px solid rgb(255 255 255 / 70%); content: ""; }
+      .demo-ball, .demo-shoe { position: absolute; z-index: 1; display: block; font-size: 2.8rem; }
+      .demo-ball { top: 51%; left: 50%; transform: translate(-50%, -50%); }
+      .demo-shoe { top: 22%; left: 50%; transform: translateX(-50%); }
+      .demo-shoe.second { display: none; }
+      .demo-caption { position: absolute; z-index: 2; right: 10px; bottom: 8px; padding: 5px 9px; border-radius: 999px; background: rgb(255 255 255 / 90%); color: var(--navy); font-size: .75rem; font-weight: 900; }
+      .demo-stage.demo-animate[data-move="Toe Taps"] .demo-shoe { animation: toeTap .7s ease-in-out infinite alternate; }
+      .demo-stage.demo-animate[data-move="Toe Taps"] .demo-shoe.second { display: block; left: 59%; animation-delay: .35s; }
+      .demo-stage.demo-animate[data-move="Toe Taps"] .demo-ball { animation: ballBounce .7s ease-in-out infinite alternate; }
+      .demo-stage.demo-animate[data-move="Inside-Outside"] .demo-ball { animation: sideToSide 1.4s ease-in-out infinite; }
+      .demo-stage.demo-animate[data-move="Inside-Outside"] .demo-shoe { top: 52%; left: 50%; animation: guideBall 1.4s ease-in-out infinite; }
+      .demo-stage.demo-animate[data-move="Step-over"] .demo-shoe { top: 52%; left: 50%; animation: stepAround 1.4s ease-in-out infinite; }
+      .demo-stage.demo-animate[data-move="Step-over"] .demo-ball { animation: takeAway 1.4s ease-in-out infinite; }
+      @keyframes toeTap { to { transform: translate(-50%, 32px) rotate(-12deg); } }
+      @keyframes ballBounce { to { transform: translate(-50%, -58%) scale(.94); } }
+      @keyframes sideToSide { 0%, 100% { transform: translate(-50%, -50%) translateX(-36px); } 50% { transform: translate(-50%, -50%) translateX(36px); } }
+      @keyframes guideBall { 0%, 100% { transform: translate(-50%, -50%) translateX(-23px) rotate(-15deg); } 50% { transform: translate(-50%, -50%) translateX(23px) rotate(15deg); } }
+      @keyframes stepAround { 0%, 100% { transform: translate(-50%, -50%) translate(-23px, 0) rotate(-20deg); } 50% { transform: translate(-50%, -50%) translate(23px, -7px) rotate(20deg); } }
+      @keyframes takeAway { 0%, 60% { transform: translate(-50%, -50%); } 100% { transform: translate(-50%, -50%) translateX(44px); } }
+      .tutorial-step { padding: 17px; border: 2px solid #d5eaf4; border-radius: 15px; background: white; }
+      .step-progress-heading { display: flex; justify-content: space-between; gap: 12px; color: var(--ink-soft); font-size: .88rem; font-weight: 900; }
+      .step-progress-track { height: 8px; margin: 9px 0 14px; overflow: hidden; border-radius: 999px; background: #e2eff5; }
+      .step-progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width .25s ease; }
+      .current-step { min-height: 54px; margin: 0; color: var(--navy); font-size: 1.1rem; font-weight: 800; line-height: 1.55; }
+      .step-navigation { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; }
+      .step-navigation button:disabled { cursor: not-allowed; opacity: .48; transform: none; }
+      .practice-row { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
+      .practice-count { color: var(--ink-soft); font-weight: 800; }
+      .notice { min-height: 25px; margin: 12px 0 0; color: #26734a; font-weight: 800; }
+      .quiz-question { margin: 0 0 16px; font-size: 1.2rem; line-height: 1.5; }
+      .answer-list { display: grid; gap: 10px; }
+      .answer-button { padding: 14px; border: 2px solid #d5eaf4; border-radius: 13px; background: white; color: var(--navy); text-align: left; font-weight: 800; }
+      .answer-button:hover { border-color: var(--blue); }
+      .answer-button.correct { border-color: #69bb7f; background: #eaf9ed; }
+      .answer-button.incorrect { border-color: #e99085; background: #fff0ed; }
+
+      .creator-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .75fr); gap: 18px; align-items: stretch; }
+      .creator-form { padding: 22px; }
+      .field-label { display: block; margin: 18px 0 8px; font-size: .93rem; font-weight: 900; }
+      .field-label:first-child { margin-top: 0; }
+      .name-input { width: 100%; padding: 12px 14px; border: 2px solid #d5eaf4; border-radius: 12px; background: white; color: var(--navy); }
+      .choice-row { display: flex; flex-wrap: wrap; gap: 8px; }
+      .choice-button { padding: 10px 13px; border: 2px solid #d5eaf4; border-radius: 12px; background: white; color: var(--navy); font-weight: 800; }
+      .choice-button.selected { border-color: var(--blue); background: #e8f5ff; }
+      .avatar-preview { display: flex; min-height: 480px; flex-direction: column; align-items: center; justify-content: center; padding: 22px; border: 2px solid white; border-radius: 22px; background: linear-gradient(#dff4ff 0 70%, #b4dfad 70%); box-shadow: var(--shadow); text-align: center; }
+      .player-illustration { width: min(250px, 85%); height: auto; margin: 0 0 10px; overflow: visible; filter: drop-shadow(0 8px 5px rgb(24 57 86 / 16%)); }
+      .outfit-station { margin-top: 22px; padding-top: 18px; border-top: 2px dashed #d5eaf4; }
+      .outfit-station h2 { margin: 0 0 5px; font-size: 1.15rem; }
+      .outfit-station > p { margin: 0 0 12px; color: var(--ink-soft); font-size: .9rem; }
+      .outfit-colors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .outfit-color-choice { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 9px; border: 2px solid #e4eff4; border-radius: 11px; background: white; font-size: .86rem; font-weight: 800; }
+      .avatar-preview h2 { margin: 7px 0 3px; }
+      .avatar-preview p { margin: 0; color: var(--ink-soft); }
+      .color-input { width: 52px; height: 40px; padding: 2px; border: 2px solid #d5eaf4; border-radius: 10px; background: white; }
+      .outfit-color-choice .color-input { width: 38px; height: 34px; }
+      .saved-note { min-height: 22px; margin: 10px 0 0; color: #26734a; font-weight: 800; }
+      .footer { margin-top: 36px; color: #54758d; font-size: .85rem; text-align: center; }
+
+      @media (max-width: 720px) {
+        .app { padding: 16px 16px 38px; }
+        .hero { grid-template-columns: 1fr; min-height: auto; padding: 28px 25px 0; }
+        .hero-art { min-height: 185px; }
+        .hero-ball { font-size: 7rem; }
+        .field { right: -20px; bottom: -34px; }
+        .move-grid { grid-template-columns: 1fr; }
+        .move-card { display: grid; grid-template-columns: 82px 1fr; column-gap: 14px; align-items: center; }
+        .move-illustration { grid-row: span 3; height: 82px; margin: 0; font-size: 3rem; }
+        .move-card p { min-height: 0; margin-bottom: 8px; }
+        .creator-layout { grid-template-columns: 1fr; }
+        .avatar-preview { min-height: 260px; }
+        .section-heading { align-items: start; flex-direction: column; }
+      }
+
+      @media (max-width: 430px) {
+        .brand { font-size: .96rem; }
+        .brand-ball { width: 34px; height: 34px; }
+        .nav-button { padding: 9px 10px; font-size: .88rem; }
+        .hero { border-radius: 24px; }
+        .hero-art { min-height: 150px; }
+        .creator-card { padding: 17px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <a class="brand" href="#" data-screen="home" aria-label="Little Kicker Academy home">
+          <span class="brand-ball" aria-hidden="true">⚽</span>
+          <span>Little Kicker Academy</span>
+        </a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <button class="nav-button active" data-screen="home">Home</button>
+          <button class="nav-button" data-screen="quiz">Quick quiz</button>
+        </nav>
+      </header>
+
+      <section id="home" class="screen active" aria-labelledby="home-title">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">Your soccer adventure starts here</p>
+            <h1 id="home-title">Learn a move.<br>Make it yours!</h1>
+            <p>Practice fun soccer skills, take a little quiz, and create your very own player.</p>
+            <button class="primary-button" data-screen="moves">Let’s play! <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <span class="sun"></span>
+            <span class="sparkle one">✦</span>
+            <span class="sparkle two">✦</span>
+            <span class="field"></span>
+            <span class="hero-ball">⚽</span>
+          </div>
+        </div>
+
+        <div id="moves">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Small steps, big skills</p>
+              <h2>Choose a move to learn</h2>
+            </div>
+            <button class="text-button" data-screen="quiz">Try the quick quiz →</button>
+          </div>
+          <div class="move-grid" id="move-grid"></div>
+        </div>
+
+        <section class="creator-card" aria-label="Character creator">
+          <div>
+            <p class="eyebrow">Your player, your style</p>
+            <h3>Make Your Own Character</h3>
+            <p>Pick a hairstyle and build a soccer outfit that feels like you.</p>
+            <button class="text-button" data-screen="character" style="margin-top: 12px">Create your player →</button>
+          </div>
+          <span class="creator-emoji" aria-hidden="true">🧑‍🎤</span>
+        </section>
+      </section>
+
+      <section id="lesson" class="screen" aria-labelledby="lesson-title">
+        <button class="text-button back-home" data-screen="home">← Back home</button>
+        <p class="eyebrow" style="margin-top: 24px">Move of the day</p>
+        <h1 class="page-title" id="lesson-title"></h1>
+        <p class="page-intro">Take it slowly, then try it with a ball when you have a safe space.</p>
+        <article class="lesson-card tutorial-card">
+          <div class="demo-panel">
+            <div class="demo-heading">
+              <span>Watch the move</span>
+              <button class="secondary-button" id="replay-demo" type="button">↻ Replay demo</button>
+            </div>
+            <div class="demo-stage" id="demo-stage" data-move="" role="img" aria-label="Animated soccer move demonstration">
+              <span class="demo-shoe" aria-hidden="true">👟</span>
+              <span class="demo-shoe second" aria-hidden="true">👟</span>
+              <span class="demo-ball" aria-hidden="true">⚽</span>
+              <span class="demo-caption" id="demo-caption">Watch the foot and ball</span>
+            </div>
+          </div>
+          <h2>Step-by-step tutorial</h2>
+          <p id="lesson-description"></p>
+          <div class="tutorial-step" aria-live="polite">
+            <div class="step-progress-heading">
+              <span id="step-label">Step 1</span>
+              <span id="step-count">1 of 3</span>
+            </div>
+            <div class="step-progress-track" role="progressbar" aria-label="Tutorial progress" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1">
+              <div class="step-progress-fill" id="step-progress-fill"></div>
+            </div>
+            <p class="current-step" id="current-step"></p>
+            <div class="step-navigation">
+              <button class="secondary-button" id="previous-step" type="button">← Previous</button>
+              <button class="primary-button" id="next-step" type="button">Next step →</button>
+            </div>
+          </div>
+          <div class="practice-row">
+            <button class="primary-button" id="practice-button">I practiced it!</button>
+            <span class="practice-count" id="practice-count">Practiced 0 times</span>
+          </div>
+          <p class="notice" id="practice-notice" aria-live="polite"></p>
+        </article>
+      </section>
+
+      <section id="quiz" class="screen" aria-labelledby="quiz-title">
+        <button class="text-button back-home" data-screen="home">← Back home</button>
+        <p class="eyebrow" style="margin-top: 24px">Show what you know</p>
+        <h1 class="page-title" id="quiz-title">Soccer skill quiz</h1>
+        <p class="page-intro">A quick question about the moves you learned. You can try again anytime!</p>
+        <article class="quiz-card">
+          <p class="quiz-question" id="quiz-question"></p>
+          <div class="answer-list" id="answer-list"></div>
+          <p class="notice" id="quiz-notice" aria-live="polite"></p>
+        </article>
+      </section>
+
+      <section id="character" class="screen" aria-labelledby="character-title">
+        <button class="text-button back-home" data-screen="home">← Back home</button>
+        <p class="eyebrow" style="margin-top: 24px">The team needs you</p>
+        <h1 class="page-title" id="character-title">Make Your Own Character</h1>
+        <p class="page-intro">Choose your player’s name and hairstyle, then design a team outfit.</p>
+        <div class="creator-layout">
+          <div class="creator-form lesson-card">
+            <label class="field-label" for="player-name">Player name</label>
+            <input class="name-input" id="player-name" maxlength="18" placeholder="Your name" autocomplete="off">
+
+            <span class="field-label">Choose a style</span>
+            <div class="choice-row" id="style-options" role="group" aria-label="Hairstyle group"></div>
+
+            <span class="field-label">Pick a hairstyle</span>
+            <div class="choice-row" id="hair-options" role="group" aria-label="Hairstyle"></div>
+
+            <label class="field-label" for="hair-color">Hair color</label>
+            <input class="color-input" id="hair-color" type="color" value="#613d2d" aria-label="Hair color">
+
+            <section class="outfit-station" aria-labelledby="outfit-title">
+              <h2 id="outfit-title">Build Your Outfit</h2>
+              <p>Choose colors for every part of your kit.</p>
+              <div class="outfit-colors">
+                <label class="outfit-color-choice" for="jersey-color">Jersey
+                  <input class="color-input" id="jersey-color" type="color" value="#2874c8">
+                </label>
+                <label class="outfit-color-choice" for="shorts-color">Shorts
+                  <input class="color-input" id="shorts-color" type="color" value="#183956">
+                </label>
+                <label class="outfit-color-choice" for="socks-color">Socks
+                  <input class="color-input" id="socks-color" type="color" value="#ffffff">
+                </label>
+                <label class="outfit-color-choice" for="cleats-color">Cleats
+                  <input class="color-input" id="cleats-color" type="color" value="#f04e4e">
+                </label>
+              </div>
+            </section>
+
+            <div style="margin-top: 20px">
+              <button class="primary-button" id="save-player">Save my player</button>
+              <p class="saved-note" id="saved-note" aria-live="polite"></p>
+            </div>
+          </div>
+          <aside class="avatar-preview" aria-label="Player preview">
+            <svg class="player-illustration" viewBox="0 0 220 370" role="img" aria-labelledby="player-art-title">
+              <title id="player-art-title">Preview of your custom soccer player</title>
+              <ellipse cx="110" cy="355" rx="57" ry="9" fill="#466f54" opacity=".22"/>
+              <path id="preview-hair-back" d="" fill="#613d2d"/>
+              <path d="M76 57 Q69 47 75 40 Q79 23 99 23 L121 23 Q142 29 144 50 L144 75 L76 75 Z" fill="#f2bc91"/>
+              <ellipse cx="75" cy="63" rx="7" ry="11" fill="#eaa982"/>
+              <ellipse cx="145" cy="63" rx="7" ry="11" fill="#eaa982"/>
+              <path d="M96 91 L96 111 L124 111 L124 91" fill="#eaa982"/>
+              <path d="M89 111 Q101 104 110 108 Q119 104 131 111 L147 128 L138 150 L132 144 L136 208 L84 208 L88 144 L82 150 L73 128 Z" fill="#2874c8" id="preview-jersey"/>
+              <path d="M75 126 L59 166 Q56 175 62 180 L69 180 L92 145" fill="#f2bc91" stroke="#d79770" stroke-width="2"/>
+              <path d="M145 126 L161 166 Q164 175 158 180 L151 180 L128 145" fill="#f2bc91" stroke="#d79770" stroke-width="2"/>
+              <path d="M75 126 L84 115 L95 121 L88 147 L71 144 Z M145 126 L136 115 L125 121 L132 147 L149 144 Z" fill="#2364a9" id="preview-sleeves"/>
+              <path d="M84 203 L136 203 L143 248 L116 248 L110 237 L104 248 L77 248 Z" fill="#183956" id="preview-shorts"/>
+              <path d="M83 246 L104 246 L101 308 L84 308 Z M116 246 L137 246 L136 308 L119 308 Z" fill="#f2bc91" stroke="#d79770" stroke-width="2"/>
+              <path d="M83 298 L102 298 L101 341 L81 341 Z M119 298 L137 298 L139 341 L119 341 Z" fill="#ffffff" id="preview-socks"/>
+              <path d="M81 337 L101 337 L103 348 Q103 353 95 354 L72 354 Q68 353 71 348 Z M119 337 L139 337 L149 348 Q152 353 144 354 L121 354 Q117 353 118 348 Z" fill="#f04e4e" id="preview-cleats"/>
+              <path d="M86 204 L110 211 L134 204 M110 211 L110 236 M92 126 L97 131 M128 126 L123 131" fill="none" stroke="#ffffff" stroke-width="3" opacity=".85"/>
+              <path d="M102 129 L118 129 L116 151 L104 151 Z" fill="#ffffff" opacity=".95"/>
+              <text x="110" y="146" fill="#183956" font-size="15" font-weight="900" text-anchor="middle">10</text>
+              <path id="preview-hair-top" d="M75 60 Q72 25 103 20 Q140 19 146 55 L139 67 Q127 46 109 46 Q91 46 77 67 Z" fill="#613d2d"/>
+              <path d="M91 62 Q95 59 99 62 M121 62 Q125 59 129 62" fill="none" stroke="#56392f" stroke-linecap="round" stroke-width="3"/>
+              <circle cx="96" cy="68" r="2" fill="#263544"/>
+              <circle cx="124" cy="68" r="2" fill="#263544"/>
+              <path d="M105 79 Q110 82 115 79" fill="none" stroke="#a75f50" stroke-linecap="round" stroke-width="2"/>
+            </svg>
+            <h2 id="preview-name">Your Player</h2>
+            <p id="preview-style"></p>
+          </aside>
+        </div>
+      </section>
+      <footer class="footer">Have fun, be kind to your teammates, and keep practicing! ⚽</footer>
+    </main>
+    <script>
+      const moves = [
+        {
+          name: "Toe Taps",
+          icon: "👟",
+          summary: "Build a light touch by tapping the top of the ball.",
+          description: "Toe taps help you get comfy with the ball and improve your footwork.",
+          steps: ["Place the ball in front of you.", "Gently tap the top with one foot, then the other.", "Keep your touches light and count to ten."]
+        },
+        {
+          name: "Inside-Outside",
+          icon: "⚽",
+          summary: "Move the ball side to side with one foot.",
+          description: "This move helps you change direction while keeping the ball close.",
+          steps: ["Stand with the ball beside one foot.", "Push it gently with the inside of your foot.", "Tap it back the other way with the outside."]
+        },
+        {
+          name: "Step-over",
+          icon: "🌀",
+          summary: "Fake one way, then take the ball the other way.",
+          description: "A step-over is a fun trick to pretend you are going one way before moving the ball another way.",
+          steps: ["Roll the ball slowly forward.", "Circle one foot over the front of the ball without touching it.", "Use the other foot to gently push the ball to the side."]
+        }
+      ];
+
+      const hairstyles = {
+        Girls: ["Ponytail", "Braids", "Bun", "Short"],
+        Boys: ["Short", "Curly", "Spiky", "Long"],
+        "Any style": ["Ponytail", "Braids", "Bun", "Short", "Curly", "Spiky", "Long"]
+      };
+      const hairShapes = {
+        Ponytail: {
+          back: "M137 42 Q157 45 151 68 Q148 83 165 91 Q153 104 140 89 L132 69 Z",
+          top: "M75 60 Q72 25 103 20 Q140 19 146 55 L139 67 Q127 46 109 46 Q91 46 77 67 Z"
+        },
+        Braids: {
+          back: "M78 45 Q68 63 77 88 L79 118 L88 124 L91 86 L84 60 M142 45 Q152 63 143 88 L141 118 L132 124 L129 86 L136 60",
+          top: "M75 60 Q72 25 103 20 Q140 19 146 55 L139 67 Q127 46 109 46 Q91 46 77 67 Z"
+        },
+        Bun: {
+          back: "M127 31 Q129 12 145 17 Q160 23 151 40 L139 51 Z",
+          top: "M75 60 Q72 25 103 20 Q140 19 146 55 L139 67 Q127 46 109 46 Q91 46 77 67 Z"
+        },
+        Short: {
+          back: "M78 49 Q69 57 77 80 L83 89 L87 61 M142 49 Q151 57 143 80 L137 89 L133 61",
+          top: "M75 60 Q72 25 103 20 Q140 19 146 55 L139 67 Q127 46 109 46 Q91 46 77 67 Z"
+        },
+        Curly: {
+          back: "M77 49 Q68 57 77 80 L84 90 L89 62 M143 49 Q152 57 143 80 L136 90 L131 62",
+          top: "M76 56 Q68 49 76 41 Q71 30 82 27 Q83 16 97 21 Q103 12 112 20 Q124 12 129 23 Q144 22 143 36 Q153 44 145 56 L138 67 Q130 44 110 45 Q91 44 78 68 Z"
+        },
+        Spiky: {
+          back: "M78 49 Q69 57 77 80 L83 89 L87 61 M142 49 Q151 57 143 80 L137 89 L133 61",
+          top: "M76 59 L72 43 L87 48 L85 29 L101 43 L104 21 L114 42 L129 25 L127 46 L146 39 L140 64 Q127 46 109 46 Q91 46 77 67 Z"
+        },
+        Long: {
+          back: "M77 44 Q67 60 77 91 L80 128 L93 130 L91 84 L85 55 M143 44 Q153 60 143 91 L140 128 L127 130 L129 84 L135 55",
+          top: "M75 60 Q72 25 103 20 Q140 19 146 55 L139 67 Q127 46 109 46 Q91 46 77 67 Z"
+        }
+      };
+      const state = { styleGroup: "Girls", hairstyle: "Ponytail", practices: 0, quizIndex: 0, activeMove: 0, tutorialStep: 0 };
+      const quizQuestions = [
+        {
+          question: "Which move uses light taps on top of the ball?",
+          answers: ["Toe Taps", "Step-over", "Inside-Outside"],
+          correct: "Toe Taps"
+        },
+        {
+          question: "In a step-over, what do you do before pushing the ball to the side?",
+          answers: ["Sit on the ball", "Circle a foot over it", "Pick it up"],
+          correct: "Circle a foot over it"
+        },
+        {
+          question: "Which move uses the inside and outside of one foot?",
+          answers: ["Toe Taps", "Inside-Outside", "Step-over"],
+          correct: "Inside-Outside"
+        }
+      ];
+
+      const moveGrid = document.querySelector("#move-grid");
+      moves.forEach((move, index) => {
+        const card = document.createElement("article");
+        card.className = "move-card";
+        card.innerHTML = `<div class="move-illustration" aria-hidden="true">${move.icon}</div>
+          <h3>${move.name}</h3><p>${move.summary}</p>
+          <button class="text-button" data-move="${index}">Learn this move →</button>`;
+        moveGrid.append(card);
+      });
+
+      function showScreen(id) {
+        const screenId = id === "moves" ? "home" : id;
+        document.querySelectorAll(".screen").forEach(screen => screen.classList.toggle("active", screen.id === screenId));
+        document.querySelectorAll(".nav-button").forEach(button => button.classList.toggle("active", button.dataset.screen === screenId));
+        if (id === "quiz") renderQuiz();
+        if (id === "moves") {
+          document.querySelector("#moves").scrollIntoView({ behavior: "smooth" });
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
+
+      document.addEventListener("click", event => {
+        const screenButton = event.target.closest("[data-screen]");
+        if (screenButton) {
+          event.preventDefault();
+          showScreen(screenButton.dataset.screen);
+        }
+        const moveButton = event.target.closest("[data-move]");
+        if (moveButton) showLesson(Number(moveButton.dataset.move));
+      });
+
+      function showLesson(index) {
+        const move = moves[index];
+        state.activeMove = index;
+        state.tutorialStep = 0;
+        document.querySelector("#lesson-title").textContent = move.name;
+        document.querySelector("#lesson-description").textContent = move.description;
+        document.querySelector("#demo-stage").dataset.move = move.name;
+        document.querySelector("#demo-caption").textContent = move.name === "Toe Taps"
+          ? "Tap gently, one foot at a time"
+          : move.name === "Inside-Outside"
+            ? "Guide the ball side to side"
+            : "Circle your foot, then push away";
+        updateTutorialStep();
+        replayDemo();
+        document.querySelector("#practice-notice").textContent = "";
+        document.querySelector("#practice-count").textContent = `Practiced ${state.practices} ${state.practices === 1 ? "time" : "times"}`;
+        showScreen("lesson");
+      }
+
+      function updateTutorialStep() {
+        const move = moves[state.activeMove];
+        const stepIndex = state.tutorialStep;
+        const stepCount = move.steps.length;
+        document.querySelector("#step-label").textContent = `Step ${stepIndex + 1}`;
+        document.querySelector("#step-count").textContent = `${stepIndex + 1} of ${stepCount}`;
+        document.querySelector("#current-step").textContent = move.steps[stepIndex];
+        document.querySelector("#step-progress-fill").style.width = `${((stepIndex + 1) / stepCount) * 100}%`;
+        const progress = document.querySelector(".step-progress-track");
+        progress.setAttribute("aria-valuemax", stepCount);
+        progress.setAttribute("aria-valuenow", stepIndex + 1);
+        document.querySelector("#previous-step").disabled = stepIndex === 0;
+        document.querySelector("#next-step").textContent = stepIndex === stepCount - 1 ? "Start again ↻" : "Next step →";
+      }
+
+      document.querySelector("#previous-step").addEventListener("click", () => {
+        if (state.tutorialStep > 0) {
+          state.tutorialStep -= 1;
+          updateTutorialStep();
+        }
+      });
+
+      document.querySelector("#next-step").addEventListener("click", () => {
+        const lastStep = moves[state.activeMove].steps.length - 1;
+        state.tutorialStep = state.tutorialStep === lastStep ? 0 : state.tutorialStep + 1;
+        updateTutorialStep();
+      });
+
+      function replayDemo() {
+        const stage = document.querySelector("#demo-stage");
+        stage.classList.remove("demo-animate");
+        window.requestAnimationFrame(() => stage.classList.add("demo-animate"));
+      }
+
+      document.querySelector("#replay-demo").addEventListener("click", replayDemo);
+
+      document.querySelector("#practice-button").addEventListener("click", () => {
+        state.practices += 1;
+        document.querySelector("#practice-count").textContent = `Practiced ${state.practices} ${state.practices === 1 ? "time" : "times"}`;
+        document.querySelector("#practice-notice").textContent = "Nice work! Every practice makes you stronger. ⭐";
+      });
+
+      function renderQuiz() {
+        const item = quizQuestions[state.quizIndex % quizQuestions.length];
+        document.querySelector("#quiz-question").textContent = item.question;
+        document.querySelector("#quiz-notice").textContent = "";
+        const answerList = document.querySelector("#answer-list");
+        answerList.replaceChildren(...item.answers.map(answer => {
+          const button = document.createElement("button");
+          button.className = "answer-button";
+          button.textContent = answer;
+          button.addEventListener("click", () => {
+            const correct = answer === item.correct;
+            button.classList.add(correct ? "correct" : "incorrect");
+            document.querySelector("#quiz-notice").textContent = correct
+              ? "That’s right! Great job! 🎉"
+              : "Good try! Have another guess.";
+            if (correct) {
+              window.setTimeout(() => {
+                state.quizIndex = (state.quizIndex + 1) % quizQuestions.length;
+                renderQuiz();
+              }, 1100);
+            }
+          }, { once: true });
+          return button;
+        }));
+      }
+
+      function renderHairOptions() {
+        const hairOptions = document.querySelector("#hair-options");
+        hairOptions.replaceChildren(...hairstyles[state.styleGroup].map(style => {
+          const button = document.createElement("button");
+          button.className = `choice-button${style === state.hairstyle ? " selected" : ""}`;
+          button.textContent = style;
+          button.setAttribute("aria-pressed", String(style === state.hairstyle));
+          button.addEventListener("click", () => {
+            state.hairstyle = style;
+            renderHairOptions();
+            updatePreview();
+          });
+          return button;
+        }));
+      }
+
+      function updatePreview() {
+        const hairColor = document.querySelector("#hair-color").value;
+        const hairShape = hairShapes[state.hairstyle];
+        document.querySelector("#preview-hair-back").setAttribute("d", hairShape.back);
+        document.querySelector("#preview-hair-top").setAttribute("d", hairShape.top);
+        document.querySelector("#preview-hair-back").setAttribute("fill", hairColor);
+        document.querySelector("#preview-hair-top").setAttribute("fill", hairColor);
+        document.querySelector("#preview-name").textContent = document.querySelector("#player-name").value.trim() || "Your Player";
+        document.querySelector("#preview-style").textContent = `${state.hairstyle} · ${state.styleGroup}`;
+        document.querySelector("#preview-jersey").setAttribute("fill", document.querySelector("#jersey-color").value);
+        document.querySelector("#preview-sleeves").setAttribute("fill", document.querySelector("#jersey-color").value);
+        document.querySelector("#preview-shorts").setAttribute("fill", document.querySelector("#shorts-color").value);
+        document.querySelector("#preview-socks").setAttribute("fill", document.querySelector("#socks-color").value);
+        document.querySelector("#preview-cleats").setAttribute("fill", document.querySelector("#cleats-color").value);
+      }
+
+      document.querySelector("#style-options").replaceChildren(...Object.keys(hairstyles).map(group => {
+        const button = document.createElement("button");
+        button.className = `choice-button${group === state.styleGroup ? " selected" : ""}`;
+        button.textContent = group;
+        button.setAttribute("aria-pressed", String(group === state.styleGroup));
+        button.addEventListener("click", () => {
+          state.styleGroup = group;
+          if (!hairstyles[group].includes(state.hairstyle)) state.hairstyle = hairstyles[group][0];
+          document.querySelectorAll("#style-options .choice-button").forEach(option => {
+            const selected = option.textContent === group;
+            option.classList.toggle("selected", selected);
+            option.setAttribute("aria-pressed", String(selected));
+          });
+          renderHairOptions();
+          updatePreview();
+        });
+        return button;
+      }));
+      renderHairOptions();
+      document.querySelector("#player-name").addEventListener("input", updatePreview);
+      document.querySelector("#hair-color").addEventListener("input", updatePreview);
+      ["jersey-color", "shorts-color", "socks-color", "cleats-color"].forEach(id => {
+        document.querySelector(`#${id}`).addEventListener("input", updatePreview);
+      });
+      updatePreview();
+      document.querySelector("#save-player").addEventListener("click", () => {
+        updatePreview();
+        document.querySelector("#saved-note").textContent = `${document.querySelector("#preview-name").textContent}'s outfit is ready! ⚽`;
+      });
+    </script>
+  </body>
+</html>
